@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CodeGlimpse demo</title><style>
+*{box-sizing:border-box}body{margin:0;width:1280px;height:720px;overflow:hidden;background:#24272c;position:relative}
+#app{position:absolute;left:0;top:0;width:1280px;height:720px;background:#080808}
+#app iframe{display:block;width:100%;height:100%;border:0}
+#bar{display:none;height:28px;background:#2b2b2b;border-bottom:1px solid #111}
+/* 작은 창: 가상 바탕의 다른 창 위에 떠 있다 */
+.mini #app{left:772px;top:324px;width:440px;height:348px;border:1px solid #555;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.mini #app iframe{height:318px}.mini #bar{display:flex;align-items:center;gap:7px;padding-left:10px}
+#bar i{width:11px;height:11px;border-radius:50%;background:#6a6a6a}
+#other{display:none;position:absolute;left:90px;top:56px;width:960px;height:560px;background:#eceef1;border:1px solid #111;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.mini #other{display:block}
+#other header{height:34px;background:#d3d6db;display:flex;align-items:center;gap:8px;padding-left:12px}#other header i{width:12px;height:12px;border-radius:50%;background:#9fa4ac}
+#other p{margin:0 48px 16px;height:12px;background:#c9cdd4}#other p.big{height:26px;width:340px;margin:44px 48px 30px;background:#aeb4bd}
+#cursor{position:absolute;left:0;top:0;width:26px;height:26px;transform-origin:3px 2px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
+#ring{position:absolute;width:36px;height:36px;margin:-18px;border:2px solid #ffb000;opacity:0}
+</style></head><body>
+<div id="other"><header><i></i><i></i><i></i></header><p class="big"></p><p style="width:820px"></p><p style="width:780px"></p><p style="width:840px"></p><p style="width:520px"></p><p style="width:810px;margin-top:36px"></p><p style="width:760px"></p><p style="width:830px"></p><p style="width:610px"></p><p style="width:800px;margin-top:36px"></p><p style="width:700px"></p></div>
+<div id="app"><div id="bar"><i></i><i></i><i></i></div><iframe></iframe></div>
+<div id="ring"></div>
+<svg id="cursor" viewBox="0 0 26 26"><path d="M3 2V20.5L8 16L11.3 23.5L14.8 22L11.6 14.7H18.2Z" fill="#fff" stroke="#000" stroke-width="1.4"/></svg>
+<script>
+'use strict';
+const script = /*각본*/null, FPS = 60, MOVE = 800, REST = 350;      // 마우스는 MOVE 동안 움직이고 누르기 전에 REST만큼 멈춘다
+const $ = id => document.getElementById(id), frame = document.querySelector('iframe'), pause = ms => new Promise(r => setTimeout(r, ms));
+const real = () => new Promise(r => requestAnimationFrame(r));
+let news = [...script.news], clicks = [...script.clicks], spot = { x: 900, y: 420 }, from = null, target = null, pressed = -1e9, busy = 0;
+
+const ready = new Promise(r => { frame.onload = r; frame.src = script.url; });
+const find = ({ on, text }) => [...frame.contentDocument.querySelectorAll(on)].find(e => !text || e.textContent.startsWith(text));
+const ease = k => k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+
+function mouse(t) {
+  const next = clicks[0], start = next && next.at - REST - MOVE;
+  if (next && t >= start) {
+    if (!from) {
+      const e = find(next);
+      if (!e) throw new Error('누를 단추가 없음: ' + JSON.stringify(next));
+      const r = e.getBoundingClientRect(), f = frame.getBoundingClientRect();
+      from = spot; target = { x: f.x + r.x + r.width * .55, y: f.y + r.y + r.height * .6 };
+    }
+    const k = ease(Math.min(1, (t - start) / MOVE));
+    spot = { x: from.x + (target.x - from.x) * k, y: from.y + (target.y - from.y) * k };
+    if (t >= next.at) { find(next).click(); clicks.shift(); from = null; pressed = t; busy = 6; }
+  }
+  const since = (t - pressed) / 260;
+  $('cursor').style.transform = `translate(${spot.x}px,${spot.y}px) scale(${since < .5 ? .88 : 1})`;
+  $('ring').style.cssText = `left:${spot.x}px;top:${spot.y}px;opacity:${since < 1 ? 1 - since : 0}`;
+}
+
+async function step(n, shown) {
+  await ready;
+  const t = n * 1000 / FPS, app = frame.contentWindow;
+  if (!n) while (!app.document.documentElement.lang || !app.document.querySelector('#power').textContent) await pause(20);
+  while (news.length && news[0].at <= t) { const { kind, data } = news.shift(); app.demo.news(kind, data); busy = 3; }
+  mouse(t);
+  if (app.demo.tick(t)) busy = 3;
+  document.body.classList.toggle('mini', app.document.body.classList.contains('mini'));
+  // 언어 파일 읽기, 크기 변화 알림처럼 브라우저가 직접 처리하는 일을 기다린다
+  if (busy) { busy--; await pause(25); await real(); await real(); app.demo.tick(t); }
+  else if (!shown && n % 10 === 0) await real();
+  return true;
+}
+</script></body></html>

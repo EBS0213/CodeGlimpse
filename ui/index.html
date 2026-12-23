@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CodeGlimpse</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css"></head><body>
+<div id="app">
+<header><h1>Code<b>Glimpse</b></h1><div class="bar">
+<button id="fold" class="icon" aria-expanded="true" aria-controls="flow" data-tip="view.fold"></button>
+<button id="power" aria-pressed="true" data-t="power.on"></button>
+<button id="logs" aria-pressed="false" data-t="logs.button"></button>
+<div class="menu"><button id="language" lang="en" aria-haspopup="menu" aria-expanded="false" aria-controls="languages">Language</button><div id="languages" role="menu" aria-label="Language" hidden></div></div>
+<button id="mini" class="icon" data-tip="view.mini" hidden></button></div></header>
+<nav id="brands" aria-label="AI"></nav>
+<section id="projects" data-name="label.projects"></section>
+<main><section id="flow" data-name="label.flow"><div id="sessions" role="group" data-name="label.sessions" hidden></div></section><section id="slot" data-name="label.slot"></section><aside id="history" data-name="logs.label" hidden></aside></main>
+<div id="files" aria-live="polite"></div>
+<footer><i id="dot"></i><b id="live"></b><span id="now"></span></footer>
+</div>
+<script src="/words.js"></script><script src="/flow.js"></script><script src="/app.js"></script></body></html>

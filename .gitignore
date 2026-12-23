@@ -1,0 +1,35 @@
+# Builds
+*.app/
+build/
+dist/
+DerivedData/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Backups and archives
+_backups/
+*.bak
+*.codeglimpse-*
+*.zip
+*.tar.gz
+*.dmg
+
+# Logs and local records
+*.log
+*.jsonl
+config.json
+/data/
+
+# Secrets
+.env*
+*.pem
+*.key
+
+# System and editors
+.DS_Store
+.claude/
+.vscode/
+.idea/
