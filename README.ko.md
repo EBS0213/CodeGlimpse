@@ -41,3 +41,7 @@ Gemini CLI를 나중에 설치했다면 `python3 install.py`를 다시 실행하
 ```json
 { "folders": ["~/Work", "~/Code"] }
 ```
+
+## 라이선스
+
+MIT 라이선스입니다. 전문은 [LICENSE](LICENSE)에 있습니다.

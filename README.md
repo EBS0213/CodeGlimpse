@@ -92,3 +92,7 @@ python3 tests/test_glimpse.py
 | `mac/App.swift` | The Mac app that runs the server and shows the screen |
 | `tests` | Tests, including checks on the real screen |
 | `tools/demo` | Records the demo video from a made-up project (needs `ffmpeg`) |
+
+## License
+
+MIT. See [LICENSE](LICENSE).
